@@ -1,12 +1,12 @@
 package kreslavsky.sort;
 
 public class InsertionSort {
-    public static <T extends Comparable<T>> void insertionSort(T[] arr)
+    public static <T extends Comparable<T>> SortSelected insertionSort(T[] arr)
     {
-        insertionSort(arr, 0, arr.length - 1);
+        return insertionSort(arr, 0, arr.length - 1);
     }
 
-    public static <T extends Comparable<T>> void insertionSort(T[] arr, int left, int right)
+    public static <T extends Comparable<T>> SortSelected insertionSort(T[] arr, int left, int right)
     {
         for (int i = left + 1; i <= right; ++i) //everything in [left, i) is already sorted
         {
@@ -19,5 +19,6 @@ public class InsertionSort {
             }
             arr[ix + 1] = item;
         }
+        return SortSelected.INSERTION_SORT;
     }
 }

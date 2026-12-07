@@ -21,10 +21,10 @@ public class RadixSort
         int digitAt(T item, int pos); //the digit at pos, where pos 0 is the most significant
     }
 
-    public static <T> void radixSort(T[] arr, Key<T> key)
+    public static <T> SortSelected radixSort(T[] arr, Key<T> key)
     {
         if (arr.length <= 1)
-            return;
+            return SortSelected.RADIX_SORT;
 
         int maxLength = 0;
         for (T item : arr)
@@ -46,12 +46,13 @@ public class RadixSort
 
         if (source != arr)
             System.arraycopy(source, 0, arr, 0, arr.length);
+        return SortSelected.RADIX_SORT;
     }
 
-    public static void radixSort(int[] arr)
+    public static SortSelected radixSort(int[] arr)
     {
         if (arr.length <= 1)
-            return;
+            return SortSelected.RADIX_SORT;
         int[] buffer = new int[arr.length];
         int[] count = new int[257];
         int[] source = arr;
@@ -75,12 +76,13 @@ public class RadixSort
         }
         if (source != arr)
             System.arraycopy(source, 0, arr, 0, arr.length);
+        return SortSelected.RADIX_SORT;
     }
 
-    public static void radixSort(double[] arr)
+    public static SortSelected radixSort(double[] arr)
     {
         if (arr.length <= 1)
-            return;
+            return SortSelected.RADIX_SORT;
 
         long[] source = new long[arr.length];
         long[] destination = new long[arr.length];
@@ -119,37 +121,40 @@ public class RadixSort
         }
         for (int i = 0; i < arr.length; ++i)
             arr[i] = fromSortableLong(source[i]);
+        return SortSelected.RADIX_SORT;
     }
 
-    public static void radixSort(Double[] arr)
+    public static SortSelected radixSort(Double[] arr)
     {
-        radixSortByDoubleKey(arr, value -> value);
+        return radixSortByDoubleKey(arr, value -> value);
     }
 
-    public static <T> void radixSortByDoubleKey(
+    public static <T> SortSelected radixSortByDoubleKey(
             T[] arr,
             ToDoubleFunction<? super T> keyGetter)
     {
         if (arr.length <= 1)
-            return;
+            return SortSelected.RADIX_SORT;
 
         long[] sourceKeys = new long[arr.length];
         for (int i = 0; i < arr.length; ++i)
             sourceKeys[i] = toSortableLong(keyGetter.applyAsDouble(arr[i]));
         radixSortReferences(arr, sourceKeys);
+        return SortSelected.RADIX_SORT;
     }
 
-    public static <T> void radixSortByLongKey(
+    public static <T> SortSelected radixSortByLongKey(
             T[] arr,
             ToLongFunction<? super T> keyGetter)
     {
         if (arr.length <= 1)
-            return;
+            return SortSelected.RADIX_SORT;
 
         long[] sourceKeys = new long[arr.length];
         for (int i = 0; i < arr.length; ++i)
             sourceKeys[i] = keyGetter.applyAsLong(arr[i]) ^ Long.MIN_VALUE;
         radixSortReferences(arr, sourceKeys);
+        return SortSelected.RADIX_SORT;
     }
 
     private static <T> void radixSortReferences(T[] arr, long[] sourceKeys)
@@ -199,18 +204,19 @@ public class RadixSort
             System.arraycopy(sourceValues, 0, arr, 0, arr.length);
     }
 
-    public static void radixSort(String[] arr)
+    public static SortSelected radixSort(String[] arr)
     {
         if (arr.length <= STRING_INSERTION_CUTOFF)
         {
             Arrays.sort(arr);
-            return;
+            return SortSelected.ARRAYS_SORT;
         }
 
         int radix = isLatin1(arr) ? 256 : 65536;
         StringWorkspace workspace = new StringWorkspace(radix);
         String[] auxiliary = new String[arr.length];
         msdSortStrings(arr, auxiliary, 0, arr.length - 1, 0, workspace);
+        return SortSelected.RADIX_SORT;
     }
 
     private static long toSortableLong(double value)

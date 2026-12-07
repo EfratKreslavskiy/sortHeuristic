@@ -4,10 +4,10 @@ public class TimSort
 {
     private static final int MIN_MERGE = 32;
 
-    public static <T extends Comparable<T>> void timSort(T[] arr)
+    public static <T extends Comparable<T>> SortSelected timSort(T[] arr)
     {
         if (arr.length < 2)
-            return;
+            return SortSelected.TIM_SORT;
         int[] runStarts = new int[arr.length + 1];
         int runCount = 0;
         int minRun = minRunLength(arr.length);
@@ -47,12 +47,13 @@ public class TimSort
             runStarts[nextRunCount] = arr.length;
             runCount = nextRunCount;
         }
+        return SortSelected.TIM_SORT;
     }
 
-    public static void timSort(int[] arr)
+    public static SortSelected timSort(int[] arr)
     {
         if (arr.length < 2)
-            return;
+            return SortSelected.TIM_SORT;
         int[] runStarts = new int[arr.length + 1];
         int runCount = 0;
         int minRun = minRunLength(arr.length);
@@ -70,12 +71,13 @@ public class TimSort
             start = end + 1;
         }
         mergeRunsInt(arr, runStarts, runCount, auxiliary);
+        return SortSelected.TIM_SORT;
     }
 
-    public static void timSort(double[] arr)
+    public static SortSelected timSort(double[] arr)
     {
         if (arr.length < 2)
-            return;
+            return SortSelected.TIM_SORT;
         int[] runStarts = new int[arr.length + 1];
         int runCount = 0;
         int minRun = minRunLength(arr.length);
@@ -93,6 +95,7 @@ public class TimSort
             start = end + 1;
         }
         mergeRunsDouble(arr, runStarts, runCount, auxiliary);
+        return SortSelected.TIM_SORT;
     }
 
     private static <T extends Comparable<T>> int findNaturalRunEnd(T[] arr, int start)

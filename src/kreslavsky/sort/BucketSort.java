@@ -4,11 +4,13 @@ import java.util.Arrays;
 
 public class BucketSort
 {
-    public static void bucketSort(Integer[] arr)
+    private static final long MAX_BUCKET_RANGE = 4_194_304L;
+
+    public static SortSelected bucketSort(Integer[] arr)
     {
         int arrSize = arr.length;
         if (arrSize <= 1)
-            return;
+            return SortSelected.BUCKET_SORT;
 
         int max = arr[0];
         int min = arr[0];
@@ -24,17 +26,17 @@ public class BucketSort
             }
         }
 
-        bucketSortWithRange(arr, min, max);
+        return bucketSortWithRange(arr, min, max);
     }
 
-    static void bucketSortWithRange(Integer[] arr, int min, int max)
+    static SortSelected bucketSortWithRange(Integer[] arr, int min, int max)
     {
         int arrSize = arr.length;
         long range = (long) max - min + 1;
         if (!shouldUseBuckets(arrSize, range))
         {
             Arrays.sort(arr);
-            return;
+            return SortSelected.ARRAYS_SORT;
         }
 
         int[] frequencies = new int[(int) range]; //allocates array of zeros
@@ -57,13 +59,14 @@ public class BucketSort
                 }
             }
         }
+        return SortSelected.BUCKET_SORT;
     }
 
-    public static void bucketSort(int[] arr)
+    public static SortSelected bucketSort(int[] arr)
     {
         int arrSize = arr.length;
         if (arrSize <= 1)
-            return;
+            return SortSelected.BUCKET_SORT;
 
         int max = arr[0];
         int min = arr[0];
@@ -75,17 +78,17 @@ public class BucketSort
                 min = arr[i];
         }
 
-        bucketSortWithRange(arr, min, max);
+        return bucketSortWithRange(arr, min, max);
     }
 
-    static void bucketSortWithRange(int[] arr, int min, int max)
+    static SortSelected bucketSortWithRange(int[] arr, int min, int max)
     {
         int arrSize = arr.length;
         long range = (long) max - min + 1;
         if (!shouldUseBuckets(arrSize, range))
         {
             Arrays.sort(arr);
-            return;
+            return SortSelected.ARRAYS_SORT;
         }
 
         int[] frequencies = new int[(int) range];
@@ -98,6 +101,7 @@ public class BucketSort
             for (int j = 0; j < frequencies[i]; ++j)
                 arr[ix++] = i + min;
         }
+        return SortSelected.BUCKET_SORT;
     }
 
     static boolean shouldUseBuckets(int length, long range)
@@ -105,6 +109,8 @@ public class BucketSort
         if (range > Integer.MAX_VALUE)
             return false;
         long memoryBytes = range * Integer.BYTES;
-        return range <= (long) length * 8 && memoryBytes <= 16L * 1024 * 1024;
+        return range <= (long) length * 8
+                && range <= MAX_BUCKET_RANGE
+                && memoryBytes <= 16L * 1024 * 1024;
     }
 }

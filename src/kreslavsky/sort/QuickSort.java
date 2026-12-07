@@ -5,13 +5,13 @@ import static kreslavsky.sort.MergeSort.swap;
 public class QuickSort {
     private static final int INSERTION_SORT_CUTOFF = 16;
 
-    public static <T extends Comparable<T>> void quickSort(T[] arr, int start, int end) {
+    public static <T extends Comparable<T>> SortSelected quickSort(T[] arr, int start, int end) {
         while (end - start > 1)
         {
             if (end - start <= INSERTION_SORT_CUTOFF)
             {
                 InsertionSort.insertionSort(arr, start, end - 1);
-                return;
+                return SortSelected.QUICK_SORT;
             }
             int lt = start;
             int ix = start;
@@ -52,21 +52,22 @@ public class QuickSort {
                 end = leftEnd;
             }
         }
+        return SortSelected.QUICK_SORT;
     }
 
-    public static void quickSort(int[] arr)
+    public static SortSelected quickSort(int[] arr)
     {
-        quickSort(arr, 0, arr.length);
+        return quickSort(arr, 0, arr.length);
     }
 
-    public static void quickSort(int[] arr, int start, int end)
+    public static SortSelected quickSort(int[] arr, int start, int end)
     {
         while (end - start > 1)
         {
             if (end - start <= INSERTION_SORT_CUTOFF)
             {
                 insertionSortInt(arr, start, end - 1);
-                return;
+                return SortSelected.QUICK_SORT;
             }
             int lt = start;
             int ix = start;
@@ -95,21 +96,22 @@ public class QuickSort {
                 end = lt;
             }
         }
+        return SortSelected.QUICK_SORT;
     }
 
-    public static void quickSort(double[] arr)
+    public static SortSelected quickSort(double[] arr)
     {
-        quickSort(arr, 0, arr.length);
+        return quickSort(arr, 0, arr.length);
     }
 
-    public static void quickSort(double[] arr, int start, int end)
+    public static SortSelected quickSort(double[] arr, int start, int end)
     {
         while (end - start > 1)
         {
             if (end - start <= INSERTION_SORT_CUTOFF)
             {
                 insertionSortDouble(arr, start, end - 1);
-                return;
+                return SortSelected.QUICK_SORT;
             }
             int lt = start;
             int ix = start;
@@ -139,6 +141,7 @@ public class QuickSort {
                 end = lt;
             }
         }
+        return SortSelected.QUICK_SORT;
     }
 
     private static void insertionSortInt(int[] arr, int left, int right)

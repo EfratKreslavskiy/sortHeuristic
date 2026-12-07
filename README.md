@@ -75,12 +75,12 @@ but are less flexible than comparison-based algorithms.
 
 ## Initial Sorting Heuristic
 
-`SortingHeuristic` uses `Arrays.sort` as the default, Bucket Sort for suitable
-integer ranges, and Radix Sort for sufficiently large random integer, double,
-String, and explicitly keyed object arrays. Quick Sort remains an option for
-heavy-duplicate non-integer inputs. It returns a `SortSelected` value so callers
-can report the choice outside a timed sort call. See [SPEC.md](SPEC.md) for
-dispatch thresholds and sampling rules.
+`SortingHeuristic` dispatches among all seven project algorithms and `Arrays.sort`
+using input type, size, sampled order, duplicates, and integer range. The selector
+returns the `SortSelected` value for the algorithm that actually completed the
+sort. The public full-array sorting methods in the individual algorithm classes
+use the same `SortSelected` return style. See [SPEC.md](SPEC.md) for thresholds
+and sampling rules.
 
 ## Benchmarking Plan
 

@@ -4,14 +4,15 @@ public class MergeSort
 {
     private static final int INSERTION_SORT_CUTOFF = 16;
 
-    public static <T extends Comparable<T>> void mergeSort(T[] arr, int start, int end) //goes from start until (not including) end
+    public static <T extends Comparable<T>> SortSelected mergeSort(T[] arr, int start, int end) //goes from start until (not including) end
     {
         if (arr == null || end <= start)
-            return;
+            return SortSelected.MERGE_SORT;
         @SuppressWarnings("unchecked")
         T[] auxiliary = (T[]) java.lang.reflect.Array.newInstance(
                 arr.getClass().getComponentType(), end - start);
         mergeSort(arr, auxiliary, start, end);
+        return SortSelected.MERGE_SORT;
     }
 
     private static <T extends Comparable<T>> void mergeSort(T[] arr, T[] auxiliary, int start, int end)
@@ -29,16 +30,17 @@ public class MergeSort
         mergeHalves(arr, auxiliary, start, half, end);
     }
 
-    public static void mergeSort(int[] arr)
+    public static SortSelected mergeSort(int[] arr)
     {
-        mergeSort(arr, 0, arr.length);
+        return mergeSort(arr, 0, arr.length);
     }
 
-    public static void mergeSort(int[] arr, int start, int end)
+    public static SortSelected mergeSort(int[] arr, int start, int end)
     {
         if (arr == null || end <= start)
-            return;
+            return SortSelected.MERGE_SORT;
         mergeSortInt(arr, new int[end - start], start, end);
+        return SortSelected.MERGE_SORT;
     }
 
     private static void mergeSortInt(int[] arr, int[] auxiliary, int start, int end)
@@ -56,16 +58,17 @@ public class MergeSort
         mergeHalvesInt(arr, auxiliary, start, half, end);
     }
 
-    public static void mergeSort(double[] arr)
+    public static SortSelected mergeSort(double[] arr)
     {
-        mergeSort(arr, 0, arr.length);
+        return mergeSort(arr, 0, arr.length);
     }
 
-    public static void mergeSort(double[] arr, int start, int end)
+    public static SortSelected mergeSort(double[] arr, int start, int end)
     {
         if (arr == null || end <= start)
-            return;
+            return SortSelected.MERGE_SORT;
         mergeSortDouble(arr, new double[end - start], start, end);
+        return SortSelected.MERGE_SORT;
     }
 
     private static void mergeSortDouble(double[] arr, double[] auxiliary, int start, int end)

@@ -2,6 +2,13 @@ package kreslavsky.sort.test;
 
 import kreslavsky.sort.SortSelected;
 import kreslavsky.sort.SortingHeuristic;
+import kreslavsky.sort.BucketSort;
+import kreslavsky.sort.InsertionSort;
+import kreslavsky.sort.MergeSort;
+import kreslavsky.sort.QuickSort;
+import kreslavsky.sort.RadixSort;
+import kreslavsky.sort.SelectionSort;
+import kreslavsky.sort.TimSort;
 import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
@@ -30,6 +37,20 @@ class SortingHeuristicTest
     }
 
     @Test
+    void directSortingMethodsReturnTheirSortEnum()
+    {
+        assertEquals(SortSelected.BUCKET_SORT, BucketSort.bucketSort(new int[] {3, 1, 2}));
+        assertEquals(SortSelected.QUICK_SORT, QuickSort.quickSort(new int[] {3, 1, 2}));
+        assertEquals(SortSelected.RADIX_SORT, RadixSort.radixSort(new int[] {3, 1, 2}));
+        assertEquals(SortSelected.INSERTION_SORT,
+                InsertionSort.insertionSort(new Integer[] {3, 1, 2}));
+        assertEquals(SortSelected.SELECTION_SORT,
+                SelectionSort.selectionSort(new Integer[] {3, 1, 2}));
+        assertEquals(SortSelected.MERGE_SORT, MergeSort.mergeSort(new int[] {3, 1, 2}));
+        assertEquals(SortSelected.TIM_SORT, TimSort.timSort(new int[] {3, 1, 2}));
+    }
+
+    @Test
     void returnsArraysSortForTinyAndCutoffSizedInputs()
     {
         assertEquals(SortSelected.ARRAYS_SORT,
@@ -37,6 +58,101 @@ class SortingHeuristicTest
 
         int[] cutoffValues = new int[16];
         assertEquals(SortSelected.ARRAYS_SORT, SortingHeuristic.sort(cutoffValues));
+    }
+
+    @Test
+    void dispatchesAllEightSortingOutcomesAndMatchesArraysSort()
+    {
+        int[] bucketValues = new int[40];
+        for (int i = 0; i < bucketValues.length; ++i)
+            bucketValues[i] = (i % 9) - 4;
+        assertSortedAs(SortSelected.BUCKET_SORT, bucketValues);
+
+        String[] quickValues = new String[96];
+        String[] symbols = {"a", "b", "c", "d"};
+        for (int i = 0; i < quickValues.length; ++i)
+            quickValues[i] = symbols[i % symbols.length];
+        assertSortedAs(SortSelected.QUICK_SORT, quickValues);
+
+        double[] radixValues = randomDoubles(2000, 201L);
+        assertSortedAs(SortSelected.RADIX_SORT, radixValues);
+
+        String[] insertionValues = {
+                "00", "01", "02", "04", "03", "05",
+                "06", "07", "08", "09", "10", "11"
+        };
+        assertSortedAs(SortSelected.INSERTION_SORT, insertionValues);
+
+        String[] selectionValues = {"b", "a", "c"};
+        assertSortedAs(SortSelected.SELECTION_SORT, selectionValues);
+
+        double[] mergeValues = randomDoubles(200, 202L);
+        assertSortedAs(SortSelected.MERGE_SORT, mergeValues);
+
+        double[] timValues = nearlySortedDoubles(100);
+        assertSortedAs(SortSelected.TIM_SORT, timValues);
+
+        int[] arraysValues = randomIntegers(1000, 203L);
+        assertSortedAs(SortSelected.ARRAYS_SORT, arraysValues);
+    }
+
+    @Test
+    void usesInsertionForNearlySortedBoxedIntegersAndSelectionForReversedDoubles()
+    {
+        Integer[] nearlySorted = new Integer[64];
+        for (int i = 0; i < nearlySorted.length; ++i)
+            nearlySorted[i] = i;
+        nearlySorted[30] = 31;
+        nearlySorted[31] = 30;
+        Integer[] sortedNearlySorted = nearlySorted.clone();
+        Arrays.sort(sortedNearlySorted);
+        assertEquals(SortSelected.INSERTION_SORT, SortingHeuristic.sort(nearlySorted));
+        assertArrayEquals(sortedNearlySorted, nearlySorted);
+
+        Double[] reversed = {6.0, 5.0, 4.0, 3.0, 2.0, 1.0};
+        assertSortedAs(SortSelected.SELECTION_SORT, reversed);
+    }
+
+    @Test
+    void selectsTimSortForFewRunBoxedAndComparableArrays()
+    {
+        Double[] boxedDoubles = box(nearlySortedDoubles(100));
+        Double[] sortedDoubles = boxedDoubles.clone();
+        Arrays.sort(sortedDoubles);
+        assertEquals(SortSelected.TIM_SORT, SortingHeuristic.sort(boxedDoubles));
+        assertArrayEquals(sortedDoubles, boxedDoubles);
+
+        String[] strings = new String[100];
+        for (int i = 0; i < strings.length; ++i)
+            strings[i] = String.format(Locale.ROOT, "%03d", i);
+        String temp = strings[18];
+        strings[18] = strings[24];
+        strings[24] = temp;
+        String[] sortedStrings = strings.clone();
+        Arrays.sort(sortedStrings);
+        assertEquals(SortSelected.TIM_SORT, SortingHeuristic.sort(strings));
+        assertArrayEquals(sortedStrings, strings);
+    }
+
+    @Test
+    void selectsMergeSortForMediumRandomBoxedDoubles()
+    {
+        Double[] values = box(randomDoubles(200, 204L));
+        Double[] expected = values.clone();
+        Arrays.sort(expected);
+
+        assertEquals(SortSelected.MERGE_SORT, SortingHeuristic.sort(values));
+        assertArrayEquals(expected, values);
+    }
+
+    @Test
+    void keepsPrimitiveBucketSortOffBelowItsSizeCutoff()
+    {
+        int[] values = new int[31];
+        for (int i = 0; i < values.length; ++i)
+            values[i] = (i % 5) - 2;
+
+        assertSortedAs(SortSelected.ARRAYS_SORT, values);
     }
 
     @Test
@@ -121,8 +237,9 @@ class SortingHeuristicTest
     void returnsQuickSortForHeavyDuplicatePrimitiveDoubles()
     {
         double[] values = new double[64];
+        Random random = new Random(44L);
         for (int i = 0; i < values.length; ++i)
-            values[i] = i % 4;
+            values[i] = random.nextInt(4);
 
         assertEquals(SortSelected.QUICK_SORT, SortingHeuristic.sort(values));
     }
@@ -170,9 +287,12 @@ class SortingHeuristicTest
     @Test
     void selectsRadixSortForRandomNumericKeyObjects()
     {
-        NumericKeyedValue[] doubleKeyValues = numericKeyValues(2000, 81L);
-        NumericKeyedValue[] longKeyValues = numericKeyValues(2000, 82L);
+        NumericKeyedValue[] belowThreshold = numericKeyValues(199, 81L);
+        NumericKeyedValue[] doubleKeyValues = numericKeyValues(200, 82L);
+        NumericKeyedValue[] longKeyValues = numericKeyValues(200, 83L);
 
+        assertEquals(SortSelected.ARRAYS_SORT,
+                SortingHeuristic.sortByDoubleKey(belowThreshold, value -> value.doubleKey));
         assertEquals(SortSelected.RADIX_SORT,
                 SortingHeuristic.sortByDoubleKey(doubleKeyValues, value -> value.doubleKey));
         assertEquals(SortSelected.RADIX_SORT,
@@ -248,6 +368,43 @@ class SortingHeuristicTest
         for (int i = 0; i < values.length; ++i)
             values[i] = random.nextInt();
         return values;
+    }
+
+    private static double[] nearlySortedDoubles(int length)
+    {
+        double[] values = new double[length];
+        for (int i = 0; i < values.length; ++i)
+            values[i] = i;
+        double temp = values[18];
+        values[18] = values[24];
+        values[24] = temp;
+        return values;
+    }
+
+    private static void assertSortedAs(SortSelected selected, int[] values)
+    {
+        int[] expected = values.clone();
+        Arrays.sort(expected);
+        assertEquals(selected, SortingHeuristic.sort(values));
+        assertArrayEquals(expected, values);
+    }
+
+    private static void assertSortedAs(SortSelected selected, double[] values)
+    {
+        double[] expected = values.clone();
+        Arrays.sort(expected);
+        assertEquals(selected, SortingHeuristic.sort(values));
+        assertArrayEquals(expected, values);
+    }
+
+    private static <T extends Comparable<T>> void assertSortedAs(
+            SortSelected selected,
+            T[] values)
+    {
+        T[] expected = values.clone();
+        Arrays.sort(expected);
+        assertEquals(selected, SortingHeuristic.sort(values));
+        assertArrayEquals(expected, values);
     }
 
     private static double[] randomDoubles(int length, long seed)

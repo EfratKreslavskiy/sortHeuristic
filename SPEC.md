@@ -1,75 +1,67 @@
-# Initial Sorting Heuristic Specification
+# Sorting Heuristic Specification
 
-The first selector is intentionally conservative: `Arrays.sort` is the default
-when the input does not match a benchmark-supported case. `SortSelected` includes
-all project algorithms (`BUCKET_SORT`, `INSERTION_SORT`, `MERGE_SORT`,
-`QUICK_SORT`, `RADIX_SORT`, `SELECTION_SORT`, and `TIM_SORT`) plus `ARRAYS_SORT`.
-The selector currently dispatches Bucket Sort, Quick Sort, Radix Sort, and
-`Arrays.sort`. A sort call returns its selected `SortSelected` value and does not
-print output.
+Each public full-array sorting method in the seven project sort classes returns
+`SortSelected` and sorts the supplied array in place. `SortingHeuristic` follows
+the same return convention. Range-based sorting overloads return the same enum.
+`QuickSort.partition` returns its partition index, and `MergeSort.mergeHalves` is a
+merge helper rather than a full sorting method.
 
 ## Shared Rules
 
-- Arrays of at most 16 elements use `Arrays.sort`; this avoids inspection overhead
-  for tiny inputs.
-- Larger arrays are profiled at indices separated by
-  `step = max(1, length / 32)`. The final array element is also included when the
-  stride does not land on it.
-- The sample marks input as sorted when sampled values are nondecreasing, reversed
-  when they are nonincreasing, and all-equal when every sampled value compares
-  equal. A sample is considered heavy-duplicate when at most half of its values
-  are distinct under the sort's comparison order.
-- Sampling is a heuristic, not a proof of the full array's order or distribution.
-  False positives only select a different correct sorting implementation; the
-  selected sort must still produce the same order as `Arrays.sort`.
+- Comparable object arrays of length 3 use Selection Sort. Arrays of length 4–15
+  use Insertion Sort, except reversed endpoint pairs of length 4–10 use Selection
+  Sort.
+- The profiler reads 16 evenly spaced values. Its stride is
+  `max(1, length >>> 4)`, and its final sample is the last array element.
+- `FLAG_SORTED` means the sampled values are nondecreasing. `FLAG_REVERSED` means
+  they are nonincreasing. `FLAG_ALL_EQUAL` means all sampled values compare equal.
+  `FLAG_HEAVY_DUPES` means no more than half of sampled values are distinct.
+- `FLAG_FEW_RUNS` is 1–3 adjacent inversions among the 15 sampled pairs.
+  `FLAG_RANDOM` is 5–11 adjacent inversions and is not heavy-duplicate. Algorithms
+  requiring unique data additionally require no repeated sample values.
+- Sampling is a heuristic, not a proof of the complete array's order. Every
+  dispatched implementation must produce the same ordering as `Arrays.sort`.
 
 ## Integer Arrays
 
-For `int[]` and `Integer[]` with more than 16 elements:
+For `int[]` and `Integer[]`:
 
-1. Use `Arrays.sort` for sampled sorted or all-equal data, and for sampled reversed
-   data that is not heavy-duplicate.
-2. Before a full-range scan, reject Bucket Sort if the sampled value range fails
-   Bucket Sort's existing density or memory limits.
-3. If the sample is promising, scan the array once to determine its actual minimum
-   and maximum. Use Bucket Sort only when that complete range still satisfies the
-   same limits; otherwise use Radix Sort for random, non-heavy-duplicate arrays of
-   at least 2,000 elements, and `Arrays.sort` otherwise.
-4. The full-array bounds are passed to Bucket Sort, avoiding a second bounds scan.
+- Primitive `int[]` arrays shorter than 32 use `Arrays.sort`. `Integer[]` arrays
+  from 16 through 200 use Insertion Sort when the sample is sorted or has at most
+  one inversion, except all-equal inputs use `Arrays.sort`.
+- Bucket Sort is eligible for non-sorted, non-all-equal inputs at 32 or more
+  primitive elements and 16 or more boxed elements. Before scanning the full
+  array, reject Bucket Sort when the sampled inclusive range exceeds `8 * length`
+  or 4,194,304. Only promising samples trigger an exact min/max scan, and the
+  complete range must meet both limits as well.
+- Exact bounds are passed to Bucket Sort. If its internal guard falls back to
+  `Arrays.sort`, the selector reports `ARRAYS_SORT`.
+- If Bucket Sort is not eligible, use Radix Sort for random, non-heavy-duplicate
+  arrays of at least 2,000 elements; otherwise use `Arrays.sort`.
 
-The sample flags random input when it sees 11–21 adjacent inversions among its 31
-sample pairs and does not classify the sample as heavy-duplicate.
+## Double, String, and Comparable Arrays
 
-Bucket Sort eligibility remains the implementation's existing rule: the inclusive
-value range is no more than eight times the array length, is representable as an
-array length, and consumes at most 16 MiB for its integer frequency table.
+- Primitive `double[]`: use Tim Sort for 40–1,000 elements when the sample has few
+  runs or is reversed without heavy duplicates. Use Merge Sort for 30–700 random,
+  unique samples. Use Radix Sort for at least 2,000 random, unique elements.
+- Boxed `Double[]`: use Tim Sort for 20–200 few-run, unique samples; Merge Sort for
+  200–499 random, unique samples; and Radix Sort for at least 500 random, unique
+  elements.
+- `String[]`: use Radix Sort for at least 5,000 random, unique samples. Few-run
+  arrays of 20–200 elements may use Tim Sort.
+- Other comparable object arrays may use Tim Sort for 20–200 few-run, unique
+  samples.
+- For non-integer arrays, use Quick Sort for heavy-duplicate samples that are not
+  sorted or all-equal. Use `Arrays.sort` for the remaining inputs.
 
-## Non-Integer Arrays
+## Numeric-Key Object Arrays
 
-For `double[]`, `Double[]`, and `String[]` with more than 16 elements:
-
-- Use Radix Sort for random, non-heavy-duplicate samples at 2,000 elements for
-  `double[]`, 500 for `Double[]`, and 5,000 for `String[]`.
-- Otherwise, use QuickSort only when the sample is heavy-duplicate and is neither
-  sorted nor all-equal.
-- Use `Arrays.sort` for all other cases, including sorted, reversed, all-equal, and
-  low/no-duplicate inputs.
-
-Object arrays with an explicit `ToDoubleFunction` or `ToLongFunction` key can use
-`sortByDoubleKey` or `sortByLongKey`. These overloads select Radix Sort for random,
-non-heavy-duplicate samples at 2,000 elements or more; otherwise they use
-`Arrays.sort` with the supplied numeric-key ordering.
-
-The double radix implementation uses stable base-256 passes, skips passes whose
-digit histogram contains a single bucket for the entire input, and alternates
-preallocated buffers. Local measurements found this faster than a 65,536-entry
-histogram at the tested sizes. The String implementation uses MSD radix with an
-insertion-sort cutoff of 16, a 256-entry alphabet for Latin-1 strings, a UTF-16
-alphabet when needed, and reuses one histogram per recursion depth. Deep shared
-prefixes fall back to `Arrays.sort` for that subrange.
+`sortByDoubleKey` and `sortByLongKey` use Radix Sort for arrays of at least 200
+elements when the sample is random and unique. Other inputs use `Arrays.sort` with
+the supplied key ordering.
 
 ## Measurement Boundary
 
-There are no console writes in `SortingHeuristic`. Callers that want to record the
-selected algorithm can do so after the sort call, outside the measured sorting
-interval.
+There are no `System.out` calls in `SortingHeuristic` or any project sorting
+algorithm. Callers may report the returned `SortSelected` value after the timed
+sort call.
