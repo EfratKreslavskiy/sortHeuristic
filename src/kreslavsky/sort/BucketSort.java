@@ -24,6 +24,12 @@ public class BucketSort
             }
         }
 
+        bucketSortWithRange(arr, min, max);
+    }
+
+    static void bucketSortWithRange(Integer[] arr, int min, int max)
+    {
+        int arrSize = arr.length;
         long range = (long) max - min + 1;
         if (!shouldUseBuckets(arrSize, range))
         {
@@ -69,6 +75,12 @@ public class BucketSort
                 min = arr[i];
         }
 
+        bucketSortWithRange(arr, min, max);
+    }
+
+    static void bucketSortWithRange(int[] arr, int min, int max)
+    {
+        int arrSize = arr.length;
         long range = (long) max - min + 1;
         if (!shouldUseBuckets(arrSize, range))
         {
@@ -88,7 +100,7 @@ public class BucketSort
         }
     }
 
-    private static boolean shouldUseBuckets(int length, long range)
+    static boolean shouldUseBuckets(int length, long range)
     {
         if (range > Integer.MAX_VALUE)
             return false;
