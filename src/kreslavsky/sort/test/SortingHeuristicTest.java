@@ -5,6 +5,9 @@ import kreslavsky.sort.SortingHeuristic;
 import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
+import java.util.Comparator;
+import java.util.Locale;
+import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -89,6 +92,16 @@ class SortingHeuristicTest
     }
 
     @Test
+    void selectsRadixSortForLargeRandomIntegerInputs()
+    {
+        int[] belowThreshold = randomIntegers(1999, 41L);
+        int[] atThreshold = randomIntegers(2000, 42L);
+
+        assertEquals(SortSelected.ARRAYS_SORT, SortingHeuristic.sort(belowThreshold));
+        assertEquals(SortSelected.RADIX_SORT, SortingHeuristic.sort(atThreshold));
+    }
+
+    @Test
     void returnsQuickSortOnlyForHeavyDuplicateComparableInputs()
     {
         String[] duplicates = new String[96];
@@ -115,6 +128,18 @@ class SortingHeuristicTest
     }
 
     @Test
+    void selectsRadixSortForRandomDoublesAtTypeSpecificThresholds()
+    {
+        double[] belowThreshold = randomDoubles(1999, 51L);
+        double[] atThreshold = randomDoubles(2000, 52L);
+        Double[] boxedAtThreshold = box(randomDoubles(500, 53L));
+
+        assertEquals(SortSelected.ARRAYS_SORT, SortingHeuristic.sort(belowThreshold));
+        assertEquals(SortSelected.RADIX_SORT, SortingHeuristic.sort(atThreshold));
+        assertEquals(SortSelected.RADIX_SORT, SortingHeuristic.sort(boxedAtThreshold));
+    }
+
+    @Test
     void returnsArraysSortForOrderedAndAllEqualComparableInputs()
     {
         String[] sorted = new String[40];
@@ -130,6 +155,28 @@ class SortingHeuristicTest
         assertEquals(SortSelected.ARRAYS_SORT, SortingHeuristic.sort(sorted));
         assertEquals(SortSelected.ARRAYS_SORT, SortingHeuristic.sort(reversed));
         assertEquals(SortSelected.ARRAYS_SORT, SortingHeuristic.sort(allEqual));
+    }
+
+    @Test
+    void selectsRadixSortForLargeRandomStringsOnly()
+    {
+        String[] belowThreshold = randomStrings(4999, 61L);
+        String[] atThreshold = randomStrings(5000, 62L);
+
+        assertEquals(SortSelected.ARRAYS_SORT, SortingHeuristic.sort(belowThreshold));
+        assertEquals(SortSelected.RADIX_SORT, SortingHeuristic.sort(atThreshold));
+    }
+
+    @Test
+    void selectsRadixSortForRandomNumericKeyObjects()
+    {
+        NumericKeyedValue[] doubleKeyValues = numericKeyValues(2000, 81L);
+        NumericKeyedValue[] longKeyValues = numericKeyValues(2000, 82L);
+
+        assertEquals(SortSelected.RADIX_SORT,
+                SortingHeuristic.sortByDoubleKey(doubleKeyValues, value -> value.doubleKey));
+        assertEquals(SortSelected.RADIX_SORT,
+                SortingHeuristic.sortByLongKey(longKeyValues, value -> value.longKey));
     }
 
     @Test
@@ -152,5 +199,117 @@ class SortingHeuristicTest
         int[] arraysInput = {8, 2, 5, 1};
         SortingHeuristic.sort(arraysInput);
         assertArrayEquals(new int[] {1, 2, 5, 8}, arraysInput);
+    }
+
+    @Test
+    void radixSelectionsProduceArraysSortedLikeJava()
+    {
+        int[] ints = randomIntegers(2000, 71L);
+        int[] sortedInts = ints.clone();
+        Arrays.sort(sortedInts);
+        SortingHeuristic.sort(ints);
+        assertArrayEquals(sortedInts, ints);
+
+        double[] doubles = randomDoubles(2000, 72L);
+        double[] sortedDoubles = doubles.clone();
+        Arrays.sort(sortedDoubles);
+        SortingHeuristic.sort(doubles);
+        assertArrayEquals(sortedDoubles, doubles);
+
+        Double[] boxedDoubles = box(randomDoubles(500, 73L));
+        Double[] sortedBoxedDoubles = boxedDoubles.clone();
+        Arrays.sort(sortedBoxedDoubles);
+        SortingHeuristic.sort(boxedDoubles);
+        assertArrayEquals(sortedBoxedDoubles, boxedDoubles);
+
+        String[] strings = randomStrings(5000, 74L);
+        String[] sortedStrings = strings.clone();
+        Arrays.sort(sortedStrings);
+        SortingHeuristic.sort(strings);
+        assertArrayEquals(sortedStrings, strings);
+
+        NumericKeyedValue[] doubleKeyValues = numericKeyValues(2000, 75L);
+        NumericKeyedValue[] sortedDoubleKeyValues = doubleKeyValues.clone();
+        Arrays.sort(sortedDoubleKeyValues, Comparator.comparingDouble(value -> value.doubleKey));
+        SortingHeuristic.sortByDoubleKey(doubleKeyValues, value -> value.doubleKey);
+        assertArrayEquals(sortedDoubleKeyValues, doubleKeyValues);
+
+        NumericKeyedValue[] longKeyValues = numericKeyValues(2000, 76L);
+        NumericKeyedValue[] sortedLongKeyValues = longKeyValues.clone();
+        Arrays.sort(sortedLongKeyValues, Comparator.comparingLong(value -> value.longKey));
+        SortingHeuristic.sortByLongKey(longKeyValues, value -> value.longKey);
+        assertArrayEquals(sortedLongKeyValues, longKeyValues);
+    }
+
+    private static int[] randomIntegers(int length, long seed)
+    {
+        int[] values = new int[length];
+        Random random = new Random(seed);
+        for (int i = 0; i < values.length; ++i)
+            values[i] = random.nextInt();
+        return values;
+    }
+
+    private static double[] randomDoubles(int length, long seed)
+    {
+        double[] values = new double[length];
+        Random random = new Random(seed);
+        for (int i = 0; i < values.length; ++i)
+            values[i] = random.nextDouble();
+        return values;
+    }
+
+    private static Double[] box(double[] values)
+    {
+        Double[] boxed = new Double[values.length];
+        for (int i = 0; i < values.length; ++i)
+            boxed[i] = values[i];
+        return boxed;
+    }
+
+    private static String[] randomStrings(int length, long seed)
+    {
+        String[] values = new String[length];
+        for (int i = 0; i < values.length; ++i)
+            values[i] = String.format(Locale.ROOT, "%05d", i);
+
+        Random random = new Random(seed);
+        for (int i = values.length - 1; i > 0; --i)
+        {
+            int other = random.nextInt(i + 1);
+            String value = values[i];
+            values[i] = values[other];
+            values[other] = value;
+        }
+        return values;
+    }
+
+    private static NumericKeyedValue[] numericKeyValues(int length, long seed)
+    {
+        NumericKeyedValue[] values = new NumericKeyedValue[length];
+        for (int i = 0; i < values.length; ++i)
+            values[i] = new NumericKeyedValue(i - length / 2);
+
+        Random random = new Random(seed);
+        for (int i = values.length - 1; i > 0; --i)
+        {
+            int other = random.nextInt(i + 1);
+            NumericKeyedValue value = values[i];
+            values[i] = values[other];
+            values[other] = value;
+        }
+        return values;
+    }
+
+    private static final class NumericKeyedValue
+    {
+        private final long longKey;
+        private final double doubleKey;
+
+        private NumericKeyedValue(long key)
+        {
+            longKey = key;
+            doubleKey = key + 0.25;
+        }
     }
 }
