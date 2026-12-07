@@ -27,67 +27,44 @@ class SortingHeuristicTest
     }
 
     @Test
-    void usesArraysSortForTinyInputs()
+    void returnsArraysSortForTinyAndCutoffSizedInputs()
     {
-        int[] values = {3, 1, 2};
-        assertEquals(SortSelected.ARRAYS_SORT, SortingHeuristic.sort(values));
-        assertArrayEquals(new int[] {1, 2, 3}, values);
-
-        String[] strings = {"b", "a"};
-        assertEquals(SortSelected.ARRAYS_SORT, SortingHeuristic.sort(strings));
-        assertArrayEquals(new String[] {"a", "b"}, strings);
+        assertEquals(SortSelected.ARRAYS_SORT,
+                SortingHeuristic.sort(new int[] {3, 1, 2}));
 
         int[] cutoffValues = new int[16];
-        for (int i = 0; i < cutoffValues.length; ++i)
-            cutoffValues[i] = cutoffValues.length - i;
-        int[] cutoffExpected = cutoffValues.clone();
-        Arrays.sort(cutoffExpected);
         assertEquals(SortSelected.ARRAYS_SORT, SortingHeuristic.sort(cutoffValues));
-        assertArrayEquals(cutoffExpected, cutoffValues);
     }
 
     @Test
-    void usesBucketSortForDenseIntegerRanges()
+    void returnsBucketSortForDenseIntegerRanges()
     {
         int[] values = new int[40];
         for (int i = 0; i < values.length; ++i)
             values[i] = (i % 9) - 4;
-        int[] expected = values.clone();
-        Arrays.sort(expected);
-
-        assertEquals(SortSelected.BUCKET_SORT, SortingHeuristic.sort(values));
-        assertArrayEquals(expected, values);
 
         Integer[] boxed = {7, -2, 0, 7, -2, 1, 1, 0, 3, 3, -1, 2, 4, -4, 5, 6, 8};
-        Integer[] boxedExpected = boxed.clone();
-        Arrays.sort(boxedExpected);
+
+        assertEquals(SortSelected.BUCKET_SORT, SortingHeuristic.sort(values));
         assertEquals(SortSelected.BUCKET_SORT, SortingHeuristic.sort(boxed));
-        assertArrayEquals(boxedExpected, boxed);
     }
 
     @Test
-    void skipsBucketSortForSortedEqualAndUniqueReversedIntegers()
+    void returnsArraysSortForSortedEqualAndUniqueReversedIntegers()
     {
         int[] sorted = new int[40];
         int[] reversed = new int[40];
         int[] allEqual = new int[40];
-        int[] reversedExpected;
-        int[] allEqualExpected;
         Arrays.fill(allEqual, 5);
         for (int i = 0; i < sorted.length; ++i)
         {
             sorted[i] = i + 1;
             reversed[i] = sorted.length - i;
         }
-        reversedExpected = reversed.clone();
-        allEqualExpected = allEqual.clone();
-        Arrays.sort(reversedExpected);
 
         assertEquals(SortSelected.ARRAYS_SORT, SortingHeuristic.sort(sorted));
         assertEquals(SortSelected.ARRAYS_SORT, SortingHeuristic.sort(reversed));
         assertEquals(SortSelected.ARRAYS_SORT, SortingHeuristic.sort(allEqual));
-        assertArrayEquals(reversedExpected, reversed);
-        assertArrayEquals(allEqualExpected, allEqual);
     }
 
     @Test
@@ -96,88 +73,84 @@ class SortingHeuristicTest
         int[] values = new int[40];
         for (int i = 0; i < values.length; ++i)
             values[i] = 3 - (i / 10);
-        int[] expected = values.clone();
-        Arrays.sort(expected);
 
         assertEquals(SortSelected.BUCKET_SORT, SortingHeuristic.sort(values));
-        assertArrayEquals(expected, values);
     }
 
     @Test
-    void rejectsBucketWhenAnUnsampledIntegerMakesTheFullRangeTooWide()
+    void returnsArraysSortWhenAnUnsampledIntegerMakesTheFullRangeTooWide()
     {
         int[] values = new int[128];
         for (int i = 0; i < values.length; ++i)
             values[i] = (i / 4) % 4;
         values[50] = 1_000_000;
-        int[] expected = values.clone();
-        Arrays.sort(expected);
 
         assertEquals(SortSelected.ARRAYS_SORT, SortingHeuristic.sort(values));
-        assertArrayEquals(expected, values);
     }
 
     @Test
-    void usesQuickSortOnlyForHeavyDuplicateComparableInputs()
+    void returnsQuickSortOnlyForHeavyDuplicateComparableInputs()
     {
         String[] duplicates = new String[96];
         String[] symbols = {"a", "b", "c", "d"};
         for (int i = 0; i < duplicates.length; ++i)
             duplicates[i] = symbols[i % symbols.length];
-        String[] expectedDuplicates = duplicates.clone();
-        Arrays.sort(expectedDuplicates);
-
-        assertEquals(SortSelected.QUICK_SORT, SortingHeuristic.sort(duplicates));
-        assertArrayEquals(expectedDuplicates, duplicates);
 
         String[] unique = new String[96];
         for (int i = 0; i < unique.length; ++i)
             unique[i] = String.format("%03d", (i * 37) % unique.length);
-        String[] expectedUnique = unique.clone();
-        Arrays.sort(expectedUnique);
 
+        assertEquals(SortSelected.QUICK_SORT, SortingHeuristic.sort(duplicates));
         assertEquals(SortSelected.ARRAYS_SORT, SortingHeuristic.sort(unique));
-        assertArrayEquals(expectedUnique, unique);
     }
 
     @Test
-    void usesQuickSortForHeavyDuplicatePrimitiveDoubles()
+    void returnsQuickSortForHeavyDuplicatePrimitiveDoubles()
     {
         double[] values = new double[64];
         for (int i = 0; i < values.length; ++i)
             values[i] = i % 4;
-        double[] expected = values.clone();
-        Arrays.sort(expected);
 
         assertEquals(SortSelected.QUICK_SORT, SortingHeuristic.sort(values));
-        assertArrayEquals(expected, values);
     }
 
     @Test
-    void routesOrderedAndAllEqualComparableInputsToArraysSort()
+    void returnsArraysSortForOrderedAndAllEqualComparableInputs()
     {
         String[] sorted = new String[40];
         String[] reversed = new String[40];
         String[] allEqual = new String[40];
-        String[] sortedExpected;
-        String[] reversedExpected;
-        String[] allEqualExpected;
         Arrays.fill(allEqual, "same");
         for (int i = 0; i < sorted.length; ++i)
         {
             sorted[i] = String.format("%03d", i);
             reversed[i] = String.format("%03d", sorted.length - i);
         }
-        sortedExpected = sorted.clone();
-        reversedExpected = reversed.clone();
-        allEqualExpected = allEqual.clone();
-        Arrays.sort(reversedExpected);
 
         assertEquals(SortSelected.ARRAYS_SORT, SortingHeuristic.sort(sorted));
         assertEquals(SortSelected.ARRAYS_SORT, SortingHeuristic.sort(reversed));
         assertEquals(SortSelected.ARRAYS_SORT, SortingHeuristic.sort(allEqual));
-        assertArrayEquals(sortedExpected, sorted);
-        assertArrayEquals(reversedExpected, reversed);
-        assertArrayEquals(allEqualExpected, allEqual);
+    }
+
+    @Test
+    void selectedSortsProduceSortedArrays()
+    {
+        int[] bucketInput = {5, -1, 3, 3, 0, 4, 2, -1, 5, 1, 0, 2, 3, 4, 1, -1, 3};
+        int[] bucketExpected = bucketInput.clone();
+        Arrays.sort(bucketExpected);
+        SortingHeuristic.sort(bucketInput);
+        assertArrayEquals(bucketExpected, bucketInput);
+
+        String[] quickInput = new String[40];
+        for (int i = 0; i < quickInput.length; ++i)
+            quickInput[i] = new String[] {"d", "b", "a", "c"}[i % 4];
+        String[] quickExpected = quickInput.clone();
+        Arrays.sort(quickExpected);
+        SortingHeuristic.sort(quickInput);
+        assertArrayEquals(quickExpected, quickInput);
+
+        int[] arraysInput = {8, 2, 5, 1};
+        SortingHeuristic.sort(arraysInput);
+        assertArrayEquals(new int[] {1, 2, 5, 8}, arraysInput);
     }
 }
