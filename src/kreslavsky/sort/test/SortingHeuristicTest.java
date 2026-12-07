@@ -15,6 +15,7 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.Locale;
 import java.util.Random;
+import java.util.function.Function;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -39,15 +40,47 @@ class SortingHeuristicTest
     @Test
     void directSortingMethodsReturnTheirSortEnum()
     {
-        assertEquals(SortSelected.BUCKET_SORT, BucketSort.bucketSort(new int[] {3, 1, 2}));
-        assertEquals(SortSelected.QUICK_SORT, QuickSort.quickSort(new int[] {3, 1, 2}));
-        assertEquals(SortSelected.RADIX_SORT, RadixSort.radixSort(new int[] {3, 1, 2}));
-        assertEquals(SortSelected.INSERTION_SORT,
-                InsertionSort.insertionSort(new Integer[] {3, 1, 2}));
-        assertEquals(SortSelected.SELECTION_SORT,
-                SelectionSort.selectionSort(new Integer[] {3, 1, 2}));
-        assertEquals(SortSelected.MERGE_SORT, MergeSort.mergeSort(new int[] {3, 1, 2}));
-        assertEquals(SortSelected.TIM_SORT, TimSort.timSort(new int[] {3, 1, 2}));
+        assertDirectSort(SortSelected.BUCKET_SORT, new int[] {3, 1, 2}, BucketSort::bucketSort);
+        assertDirectSort(SortSelected.QUICK_SORT, new int[] {3, 1, 2}, QuickSort::quickSort);
+        assertDirectSort(SortSelected.RADIX_SORT, new int[] {3, 1, 2}, RadixSort::radixSort);
+        assertDirectSort(SortSelected.INSERTION_SORT, new Integer[] {3, 1, 2},
+                InsertionSort::insertionSort);
+        assertDirectSort(SortSelected.SELECTION_SORT, new Integer[] {3, 1, 2},
+                SelectionSort::selectionSort);
+        assertDirectSort(SortSelected.MERGE_SORT, new int[] {3, 1, 2}, MergeSort::mergeSort);
+        assertDirectSort(SortSelected.TIM_SORT, new int[] {3, 1, 2}, TimSort::timSort);
+    }
+
+    @Test
+    void directSortOverloadsReturnTheAlgorithmThatActuallyRan()
+    {
+        assertDirectSort(SortSelected.BUCKET_SORT, new Integer[] {3, 1, 2},
+                BucketSort::bucketSort);
+        assertDirectSort(SortSelected.QUICK_SORT, new double[] {3, 1, 2},
+                QuickSort::quickSort);
+        assertDirectSort(SortSelected.RADIX_SORT, new double[] {3, 1, 2},
+                RadixSort::radixSort);
+        assertDirectSort(SortSelected.MERGE_SORT, new double[] {3, 1, 2},
+                MergeSort::mergeSort);
+        assertDirectSort(SortSelected.TIM_SORT, new double[] {3, 1, 2},
+                TimSort::timSort);
+
+        assertDirectSort(SortSelected.ARRAYS_SORT, new String[] {"b", "a"},
+                RadixSort::radixSort);
+
+        Integer[] rangeValues = {5, 3, 4};
+        Integer[] expectedRange = {5, 3, 4};
+        Arrays.sort(expectedRange);
+        assertEquals(SortSelected.QUICK_SORT,
+                QuickSort.quickSort(rangeValues, 0, rangeValues.length));
+        assertArrayEquals(expectedRange, rangeValues);
+
+        Integer[] mergeRangeValues = {5, 3, 4};
+        Integer[] expectedMergeRange = {5, 3, 4};
+        Arrays.sort(expectedMergeRange);
+        assertEquals(SortSelected.MERGE_SORT,
+                MergeSort.mergeSort(mergeRangeValues, 0, mergeRangeValues.length));
+        assertArrayEquals(expectedMergeRange, mergeRangeValues);
     }
 
     @Test
@@ -386,6 +419,39 @@ class SortingHeuristicTest
         int[] expected = values.clone();
         Arrays.sort(expected);
         assertEquals(selected, SortingHeuristic.sort(values));
+        assertArrayEquals(expected, values);
+    }
+
+    private static void assertDirectSort(
+            SortSelected selected,
+            int[] values,
+            Function<int[], SortSelected> sorter)
+    {
+        int[] expected = values.clone();
+        Arrays.sort(expected);
+        assertEquals(selected, sorter.apply(values));
+        assertArrayEquals(expected, values);
+    }
+
+    private static void assertDirectSort(
+            SortSelected selected,
+            double[] values,
+            Function<double[], SortSelected> sorter)
+    {
+        double[] expected = values.clone();
+        Arrays.sort(expected);
+        assertEquals(selected, sorter.apply(values));
+        assertArrayEquals(expected, values);
+    }
+
+    private static <T extends Comparable<T>> void assertDirectSort(
+            SortSelected selected,
+            T[] values,
+            Function<T[], SortSelected> sorter)
+    {
+        T[] expected = values.clone();
+        Arrays.sort(expected);
+        assertEquals(selected, sorter.apply(values));
         assertArrayEquals(expected, values);
     }
 
