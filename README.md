@@ -82,6 +82,25 @@ sort. The public full-array sorting methods in the individual algorithm classes
 use the same `SortSelected` return style. See [SPEC.md](SPEC.md) for thresholds
 and sampling rules.
 
+## Sorting Demonstration UI
+
+Run `kreslavsky.sort.SortingDemo` from IntelliJ to open a desktop demonstration.
+Choose a preset to see which heuristic algorithm runs, the sorted output, and a
+timed comparison with `Arrays.sort`. You can also switch to custom input and enter
+your own comma- or whitespace-separated integer array, or enable random input and
+choose its size in increments of 500. Random input picks a supported
+primitive/boxed integer, double, or String array type for each run.
+
+The comparison follows the benchmark conventions: 20 warmups per sorter using the same input, 20 measurements, input copies created
+outside the timed interval, alternating sorter order, and batched runs for very
+small arrays. The displayed times use the same unit and are medians per array; the
+comparison explicitly names which sorter is faster, and the method card reports
+the faster measured method. If the heuristic itself selects `Arrays.sort`, the
+heuristic timing and comparison show N/A rather than timing the same method twice.
+The UI checks outputs against `Arrays.sort` before displaying them. Timing is
+machine- and JVM-dependent; a heuristic-selected algorithm is not guaranteed to
+beat the JDK sort on every run.
+
 ## Benchmarking Plan
 
 After the sorting methods are implemented, the project will benchmark them using
