@@ -4,7 +4,7 @@ import static kreslavsky.sort.MergeSort.swap;
 
 public class SelectionSort
 {
-    public static <T extends Comparable<T>> void selectionSort(T[] arr)
+    public static <T extends Comparable<T>> SortSelected selectionSort(T[] arr)
     {
         int size = arr.length;
         for (int i = 0; i < size - 1; ++i)
@@ -23,5 +23,6 @@ public class SelectionSort
                 swap(arr, i, minIx);
             }
         }
+        return SortSelected.SELECTION_SORT;
     }
 }

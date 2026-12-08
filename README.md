@@ -73,6 +73,15 @@ Merge Sort may be more appropriate when predictable worst-case performance matte
 Radix Sort and Bucket Sort can be especially effective for suitable numeric inputs,
 but are less flexible than comparison-based algorithms.
 
+## Initial Sorting Heuristic
+
+`SortingHeuristic` dispatches among all seven project algorithms and `Arrays.sort`
+using input type, size, sampled order, duplicates, and integer range. The selector
+returns the `SortSelected` value for the algorithm that actually completed the
+sort. The public full-array sorting methods in the individual algorithm classes
+use the same `SortSelected` return style. See [SPEC.md](SPEC.md) for thresholds
+and sampling rules.
+
 ## Benchmarking Plan
 
 After the sorting methods are implemented, the project will benchmark them using
