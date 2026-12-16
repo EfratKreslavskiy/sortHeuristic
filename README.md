@@ -145,5 +145,6 @@ of a particular dataset can affect real-world performance.
 ## Slide Presentation
 
 [![View PDF](https://img.shields.io/badge/View-PDF-red?style=for-the-badge)](Sorting%20Heuristic%20-%20Thesis%20Slides.pdf)
+
 <img width="491" height="273" alt="image" src="https://github.com/user-attachments/assets/f331de9e-a14f-421a-8f05-551fd15aa0fe" />
 
