@@ -11,7 +11,8 @@ every possible input. A method that is effective for a small, nearly sorted arra
 be inefficient for a large, randomly ordered dataset. This project studies those
 tradeoffs and uses measured results to guide algorithm selection.
 
-<img width="874" height="660" alt="image" src="https://github.com/user-attachments/assets/88ca6ba0-1ace-443f-8f18-cb7e1ac65fda" />
+<img width="876" height="658" alt="Screenshot 2026-12-16 174639" src="https://github.com/user-attachments/assets/d3f29cf0-a700-4f35-b583-dc9bf2579e68" />
+
 
 
 ## Project Goals
