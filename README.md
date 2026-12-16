@@ -140,3 +140,8 @@ of a particular dataset can affect real-world performance.
 ## Links
 
 - [JUnit](https://junit.org/)
+
+
+## Slide Presentation
+
+[![View PDF](https://img.shields.io/badge/View-PDF-red?style=for-the-badge)](Sorting%20Heuristic%20-%20Thesis%20Slides.pdf)
