@@ -11,6 +11,9 @@ every possible input. A method that is effective for a small, nearly sorted arra
 be inefficient for a large, randomly ordered dataset. This project studies those
 tradeoffs and uses measured results to guide algorithm selection.
 
+<img width="874" height="660" alt="image" src="https://github.com/user-attachments/assets/88ca6ba0-1ace-443f-8f18-cb7e1ac65fda" />
+
+
 ## Project Goals
 
 - Implement and analyze several comparison-based and non-comparison sorting methods.
